@@ -3,278 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Campus Allowance &amp; Fee Readiness Portal</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>LexiVault — Visual Dictionary & Memory Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Live Black + Neon Background -->
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="neon-sweep"></div>
-    <canvas id="liveBgCanvas"></canvas>
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-    <div class="bg-grid-overlay"></div>
-  </div>
 
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div>
-        <h1>Allowance &amp; Fee Readiness Portal</h1>
-        <p class="subtitle">Weekly budget forecasting &amp; exam clearance tracker</p>
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <h1>LexiVault</h1>
+          <p class="subtitle">Visual Dictionary & Memory Archive</p>
+        </div>
       </div>
-      <div class="topbar-actions">
-        <button id="addAllowanceBtn" class="btn btn-secondary" type="button">+ Add Allowance</button>
-        <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Sample Data</button>
+
+      <div class="header-actions">
+        <button id="exportBtn" class="btn btn-ghost" title="Download Backup">
+          <span>↓ Backup</span>
+        </button>
+        <label for="importInput" class="btn btn-ghost" title="Restore Backup">
+          <span>↑ Restore</span>
+          <input type="file" id="importInput" accept=".json" hidden />
+        </label>
+        <button id="openModalBtn" class="btn btn-primary">
+          <span>+ Add Entry</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <section id="alertBanner" class="alert-banner" aria-live="polite"></section>
-
-    <section class="stats-grid" aria-label="Financial Summary">
-      <article class="card stat-card">
-        <span class="stat-label">Weekly Allowance</span>
-        <strong id="weeklyAllowanceVal" class="stat-value">₱0.00</strong>
-        <small id="safeDailyVal" class="stat-hint">Safe daily spend: ₱0.00</small>
-      </article>
-
-      <article class="card stat-card">
-        <span class="stat-label">Spent This Week</span>
-        <strong id="weeklySpentVal" class="stat-value">₱0.00</strong>
-        <small id="burnRateVal" class="stat-hint">0% of weekly budget used</small>
-      </article>
-
-      <article class="card stat-card">
-        <span class="stat-label">Remaining Allowance</span>
-        <strong id="remainingVal" class="stat-value">₱0.00</strong>
-        <small id="forecastStatusVal" class="stat-hint">On track</small>
-      </article>
-
-      <article class="card stat-card">
-        <span class="stat-label">Exam Permit Status</span>
-        <strong id="permitStatusVal" class="stat-value">Checking...</strong>
-        <small id="feeBalanceVal" class="stat-hint">Fee balance: ₱0.00</small>
-      </article>
-    </section>
-
-    <section class="workspace-grid">
-      <div class="stack">
-        <article class="card">
-          <h2>Log an Expense</h2>
-          <form id="expenseForm" class="form-grid">
-            <div class="field">
-              <label for="expenseTitle">Description</label>
-              <input
-                id="expenseTitle"
-                name="title"
-                type="text"
-                placeholder="e.g., Lunch, Jeepney fare, Printout"
-                required
-              />
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="expenseAmount">Amount (₱)</label>
-                <input
-                  id="expenseAmount"
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="0.00"
-                  required
-                />
-                <div class="quick-chips" aria-label="Quick amounts">
-                  <button type="button" class="chip-btn" data-amount="50">+₱50</button>
-                  <button type="button" class="chip-btn" data-amount="100">+₱100</button>
-                  <button type="button" class="chip-btn" data-amount="150">+₱150</button>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="expenseCategory">Category</label>
-                <select id="expenseCategory" name="category">
-                  <option value="Food">Food</option>
-                  <option value="Commute">Commute</option>
-                  <option value="School Supplies">School Supplies</option>
-                  <option value="Personal">Personal</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="expenseDate">Date</label>
-              <input id="expenseDate" name="date" type="date" required />
-            </div>
-
-            <button type="submit" class="btn btn-primary full-width">Add Expense</button>
-          </form>
-        </article>
-
-        <article class="card">
-          <div class="card-header-row">
-            <h2>Exam Fee Readiness</h2>
-            <span id="permitBadge" class="badge">Pending</span>
-          </div>
-          <p class="muted-text">
-            Exam permits clear automatically when your remaining fee balance reaches ₱0.00.
-          </p>
-
-          <div class="fee-progress-track" aria-hidden="true">
-            <div id="feeProgressFill" class="fee-progress-fill" style="width: 0%;"></div>
-          </div>
-
-          <div class="fee-summary">
-            <div class="fee-row">
-              <span>Term Assessment</span>
-              <strong id="termAssessmentVal">₱0.00</strong>
-            </div>
-            <div class="fee-row">
-              <span>Payments Recorded</span>
-              <strong id="paymentsRecordedVal">₱0.00</strong>
-            </div>
-            <div class="fee-row total-row">
-              <span>Remaining Balance</span>
-              <strong id="remainingFeeVal">₱0.00</strong>
-            </div>
-          </div>
-
-          <form id="feePaymentForm" class="inline-form">
-            <label for="feePaymentInput" class="sr-only">Record Fee Payment (₱)</label>
-            <input
-              id="feePaymentInput"
-              type="number"
-              step="0.01"
-              min="1"
-              placeholder="Pay toward fee (₱)"
-              required
-            />
-            <button type="submit" class="btn btn-secondary">Record Payment</button>
-          </form>
-        </article>
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Search & Filter Bar -->
+    <section class="controls-bar">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search words, memories, meanings, or tags..." 
+          autocomplete="off"
+        />
       </div>
 
-      <div class="stack">
-        <article class="card">
-          <h2>Category Spending Breakdown</h2>
-          <div id="categoryBreakdown" class="breakdown-list"></div>
-        </article>
-
-        <article class="card">
-          <div class="card-header-row">
-            <h2>Recent Expenses</h2>
-            <select id="filterCategory" class="compact-select" aria-label="Filter expenses by category">
-              <option value="ALL">All Categories</option>
-              <option value="Food">Food</option>
-              <option value="Commute">Commute</option>
-              <option value="School Supplies">School Supplies</option>
-              <option value="Personal">Personal</option>
-            </select>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Item</th>
-                  <th>Category</th>
-                  <th class="num">Amount</th>
-                  <th class="num">Action</th>
-                </tr>
-              </thead>
-              <tbody id="ledgerBody"></tbody>
-            </table>
-          </div>
-        </article>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-filter="all">All Entries</button>
+        <button class="pill" data-filter="memory">📸 Memories</button>
+        <button class="pill" data-filter="dictionary">📖 Dictionary</button>
+        <button class="pill" data-filter="concept">💡 Concepts</button>
       </div>
     </section>
+
+    <!-- Stats Strip -->
+    <div class="stats-bar">
+      <span id="entryCount">0 entries saved</span>
+      <span class="storage-badge">● Saved locally on device</span>
+    </div>
+
+    <!-- Cards Grid -->
+    <section id="vaultGrid" class="vault-grid">
+      <!-- Cards injected dynamically via JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-illustration">🖼️</div>
+      <h2>Your vault is waiting</h2>
+      <p>Capture a photo memory, save a rare word with an image, or build your personal visual dictionary.</p>
+      <button id="emptyAddBtn" class="btn btn-primary">+ Create Your First Entry</button>
+    </div>
   </main>
 
-  <script>
-    (() => {
-      const canvas = document.getElementById("liveBgCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
+  <!-- Add / Edit Entry Modal -->
+  <div id="entryModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Vault Entry</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
 
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
+      <form id="entryForm">
+        <!-- Image Upload Area -->
+        <div class="form-group">
+          <label class="drop-zone" id="dropZone" for="imageInput">
+            <img id="imagePreview" class="image-preview hidden" alt="Preview" />
+            <div id="dropPrompt" class="drop-prompt">
+              <span class="upload-icon">📷</span>
+              <p><strong>Tap to choose a photo</strong> or drag & drop</p>
+              <small>Supports phone camera roll, screenshots, or artwork</small>
+            </div>
+            <input type="file" id="imageInput" accept="image/*" hidden />
+          </label>
+        </div>
 
-      const waves = [
-        { amp: 72, freq: 0.005, y: 0.25, speed: 2.2, color: "#00f5ff" },
-        { amp: 88, freq: 0.004, y: 0.52, speed: -1.9, color: "#b84dff" },
-        { amp: 66, freq: 0.006, y: 0.78, speed: 2.5, color: "#ff008c" }
-      ];
+        <div class="form-row">
+          <div class="form-group">
+            <label for="entryTitle">Word / Memory Title *</label>
+            <input type="text" id="entryTitle" placeholder="e.g., Petrichor or Sunset at Baywalk" required />
+          </div>
 
-      const dots = Array.from({ length: 45 }, (_, i) => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: 2.2 + (i % 3),
-        vx: (i % 2 === 0 ? 1 : -1) * (1.4 + (i % 4) * 0.4),
-        vy: -(1.1 + (i % 4) * 0.35),
-        color: i % 3 === 0 ? "#00f5ff" : i % 3 === 1 ? "#c084fc" : "#ff008c"
-      }));
+          <div class="form-group">
+            <label for="entryCategory">Category</label>
+            <select id="entryCategory">
+              <option value="memory">📸 Memory</option>
+              <option value="dictionary">📖 Dictionary Word</option>
+              <option value="concept">💡 Concept / Note</option>
+            </select>
+          </div>
+        </div>
 
-      let t = 0;
+        <div class="form-group">
+          <label for="entryPhonetic">Pronunciation / Date / Subtitle (Optional)</label>
+          <input type="text" id="entryPhonetic" placeholder="e.g., /ˈpeˌtrīkôr/ or December 9, 2026" />
+        </div>
 
-      function loop() {
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+        <div class="form-group">
+          <label for="entryMeaning">Definition / Story / Notes *</label>
+          <textarea id="entryMeaning" rows="4" placeholder="Write the meaning of the word, or the story behind this photo..." required></textarea>
+        </div>
 
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        <div class="form-group">
+          <label for="entryTags">Tags (comma separated)</label>
+          <input type="text" id="entryTags" placeholder="e.g., travel, vocabulary, favorite, 2026" />
+        </div>
 
-        waves.forEach((wv) => {
-          const baseY = h * wv.y;
-          ctx.beginPath();
-          for (let x = 0; x <= w + 16; x += 16) {
-            const y =
-              baseY +
-              Math.sin(x * wv.freq + t * wv.speed) * wv.amp +
-              Math.cos(x * wv.freq * 0.5 - t * 1.4) * (wv.amp * 0.35);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = wv.color;
-          ctx.lineWidth = 3;
-          ctx.shadowColor = wv.color;
-          ctx.shadowBlur = 20;
-          ctx.stroke();
-        });
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Vault</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        dots.forEach((d) => {
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0) d.x = w;
-          if (d.x > w) d.x = 0;
-          if (d.y < 0) d.y = h;
-          if (d.y > h) d.y = 0;
+  <!-- Fullscreen Detail View Modal -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal-card detail-card">
+      <button id="closeDetailBtn" class="icon-btn floating-close" aria-label="Close">✕</button>
+      <div id="detailImageWrapper" class="detail-image-wrapper">
+        <img id="detailImage" src="" alt="" />
+      </div>
+      <div class="detail-body">
+        <div class="detail-meta">
+          <span id="detailBadge" class="badge">Memory</span>
+          <span id="detailDate" class="detail-date"></span>
+        </div>
+        <h2 id="detailTitle" class="detail-title"></h2>
+        <p id="detailPhonetic" class="detail-phonetic"></p>
+        <p id="detailMeaning" class="detail-meaning"></p>
+        <div id="detailTags" class="tag-list"></div>
+        <div class="detail-actions">
+          <button id="deleteEntryBtn" class="btn btn-danger">Delete Entry</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.color;
-          ctx.shadowColor = d.color;
-          ctx.shadowBlur = 14;
-          ctx.fill();
-        });
-
-        ctx.restore();
-        t += 0.08;
-        requestAnimationFrame(loop);
-      }
-
-      loop();
-    })();
-  </script>
-
-  <script src="app.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
