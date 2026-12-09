@@ -5,9 +5,9 @@ const DEFAULT_STATE = {
   termAssessment: 0,
   paymentsRecorded: 0,
   expenses: [
-    { id: 1, title: "Rice meal & drinks", amount: 145, category: "Food", date: todayISO() },
-    { id: 2, title: "Jeepney roundtrip", amount: 60, category: "Commute", date: todayISO() },
-    { id: 3, title: "Capstone printout & folder", amount: 120, category: "School Supplies", date: todayISO() }
+    { id: 1, title: "Rice meal & drinks", amount: 0, category: "Food", date: todayISO() },
+    { id: 2, title: "Jeepney roundtrip", amount: 0, category: "Commute", date: todayISO() },
+    { id: 3, title: "Capstone printout & folder", amount: 0, category: "School Supplies", date: todayISO() }
   ]
 };
 

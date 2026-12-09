@@ -7,11 +7,14 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Animated Background Orbs -->
+  <!-- Live Neon Background -->
   <div class="ambient-bg" aria-hidden="true">
+    <div class="neon-sweep"></div>
+    <canvas id="liveBgCanvas"></canvas>
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
     <span class="orb orb-3"></span>
+    <div class="bg-grid-overlay"></div>
   </div>
 
   <header class="topbar">
@@ -195,6 +198,88 @@
       </div>
     </section>
   </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("liveBgCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      const ribbons = [
+        { amp: 75, freq: 0.005, yRatio: 0.25, speed: 2.2, color: "rgba(34, 211, 238, 0.9)" },
+        { amp: 90, freq: 0.004, yRatio: 0.52, speed: -1.9, color: "rgba(192, 132, 252, 0.9)" },
+        { amp: 65, freq: 0.006, yRatio: 0.78, speed: 2.6, color: "rgba(244, 114, 182, 0.88)" }
+      ];
+
+      const particles = Array.from({ length: 45 }, (_, i) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 2.2 + (i % 3),
+        vx: (i % 2 === 0 ? 1 : -1) * (1.4 + (i % 4) * 0.45),
+        vy: -(1.1 + (i % 4) * 0.35),
+        rgb: i % 3 === 0 ? "34, 211, 238" : i % 3 === 1 ? "192, 132, 252" : "244, 114, 182"
+      }));
+
+      let phase = 0;
+
+      function animate() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        ribbons.forEach((rb) => {
+          const baseY = h * rb.yRatio;
+          ctx.beginPath();
+          for (let x = 0; x <= w + 16; x += 16) {
+            const y =
+              baseY +
+              Math.sin(x * rb.freq + phase * rb.speed) * rb.amp +
+              Math.cos(x * rb.freq * 0.5 - phase * 1.4) * (rb.amp * 0.35);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = rb.color;
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = rb.color;
+          ctx.shadowBlur = 24;
+          ctx.stroke();
+        });
+
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.rgb}, 0.95)`;
+          ctx.shadowColor = `rgba(${p.rgb}, 1)`;
+          ctx.shadowBlur = 16;
+          ctx.fill();
+        });
+
+        ctx.restore();
+
+        phase += 0.08;
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
+  </script>
 
   <script src="app.js"></script>
 </body>
