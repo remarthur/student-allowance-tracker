@@ -1,36 +1,411 @@
-<link rel="stylesheet" href="styles.css" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Allowance &amp; Fee Readiness Portal</title>
+  <link rel="stylesheet" href="styles.css" />
   <style>
     html, body {
-      background-color: #060916 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #000000 !important;
+      background-color: #000000 !important;
       color: #f8fafc !important;
+      overflow-x: hidden !important;
     }
+
     .ambient-bg {
-      background: radial-gradient(circle at 20% 20%, #111c44 0%, #060916 70%) !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 0 !important;
+      pointer-events: none !important;
+      background: #000000 !important;
+      overflow: hidden !important;
     }
+
+    .neon-sweep {
+      position: absolute !important;
+      inset: -40% !important;
+      width: 180% !important;
+      height: 180% !important;
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(0, 245, 255, 0.24),
+        rgba(168, 85, 247, 0.26),
+        rgba(255, 0, 140, 0.24),
+        rgba(0, 245, 255, 0.24)
+      ) !important;
+      filter: blur(70px) !important;
+      animation: blackNeonSpin 7s linear infinite !important;
+    }
+
+    @keyframes blackNeonSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    #liveBgCanvas {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+    }
+
+    .bg-grid-overlay {
+      position: absolute !important;
+      inset: -72px !important;
+      width: calc(100% + 144px) !important;
+      height: calc(100% + 144px) !important;
+      background-image:
+        linear-gradient(to right, rgba(0, 245, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 0, 140, 0.09) 1px, transparent 1px) !important;
+      background-size: 36px 36px !important;
+      animation: blackGridMove 3.5s linear infinite !important;
+    }
+
+    @keyframes blackGridMove {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(36px, 36px, 0); }
+    }
+
+    .orb {
+      position: absolute !important;
+      border-radius: 999px !important;
+      filter: blur(45px) !important;
+      opacity: 0.8 !important;
+    }
+
+    .orb-1 {
+      width: 340px !important;
+      height: 340px !important;
+      top: 8% !important;
+      left: 6% !important;
+      background: rgba(0, 245, 255, 0.38) !important;
+      animation: blackOrb1 4.5s ease-in-out infinite alternate !important;
+    }
+
+    .orb-2 {
+      width: 380px !important;
+      height: 380px !important;
+      top: 30% !important;
+      right: 6% !important;
+      background: rgba(168, 85, 247, 0.4) !important;
+      animation: blackOrb2 5.5s ease-in-out infinite alternate !important;
+    }
+
+    .orb-3 {
+      width: 340px !important;
+      height: 340px !important;
+      bottom: 6% !important;
+      left: 28% !important;
+      background: rgba(255, 0, 140, 0.36) !important;
+      animation: blackOrb3 5s ease-in-out infinite alternate !important;
+    }
+
+    @keyframes blackOrb1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(170px, 100px, 0) scale(1.18); }
+    }
+
+    @keyframes blackOrb2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-180px, -95px, 0) scale(1.16); }
+    }
+
+    @keyframes blackOrb3 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(140px, -120px, 0) scale(1.2); }
+    }
+
+    .topbar, .main-content {
+      position: relative !important;
+      z-index: 2 !important;
+    }
+
     .topbar {
-      background: rgba(9, 14, 30, 0.85) !important;
-      border-bottom: 1px solid rgba(34, 211, 238, 0.3) !important;
+      background: rgba(5, 8, 18, 0.85) !important;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.28) !important;
     }
+
     .topbar h1 {
-      background: linear-gradient(90deg, #22d3ee, #a855f7, #ec4899) !important;
+      background: linear-gradient(90deg, #00f5ff, #c084fc, #ff008c) !important;
       -webkit-background-clip: text !important;
       background-clip: text !important;
       color: transparent !important;
     }
+
     .card {
-      background: rgba(13, 19, 38, 0.84) !important;
+      background: rgba(10, 14, 26, 0.84) !important;
       color: #f8fafc !important;
-      border: 1px solid rgba(56, 189, 248, 0.3) !important;
+      border: 1px solid rgba(0, 245, 255, 0.24) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8) !important;
     }
-    .stat-value, h2, label {
+
+    .stat-value, h2, label, .fee-row, td {
       color: #f8fafc !important;
     }
+
     .subtitle, .stat-hint, .muted-text, th {
       color: #94a3b8 !important;
     }
+
     input, select {
-      background: rgba(19, 28, 54, 0.96) !important;
+      background: rgba(16, 22, 40, 0.96) !important;
       color: #f8fafc !important;
-      border-color: rgba(148, 163, 184, 0.3) !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
     }
   </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="neon-sweep"></div>
+    <canvas id="liveBgCanvas"></canvas>
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="bg-grid-overlay"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Allowance &amp; Fee Readiness Portal</h1>
+        <p class="subtitle">Weekly budget forecasting &amp; exam clearance tracker</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="addAllowanceBtn" class="btn btn-secondary" type="button">+ Add Allowance</button>
+        <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Sample Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="alertBanner" class="alert-banner" aria-live="polite"></section>
+
+    <section class="stats-grid" aria-label="Financial Summary">
+      <article class="card stat-card">
+        <span class="stat-label">Weekly Allowance</span>
+        <strong id="weeklyAllowanceVal" class="stat-value">₱0.00</strong>
+        <small id="safeDailyVal" class="stat-hint">Safe daily spend: ₱0.00</small>
+      </article>
+
+      <article class="card stat-card">
+        <span class="stat-label">Spent This Week</span>
+        <strong id="weeklySpentVal" class="stat-value">₱0.00</strong>
+        <small id="burnRateVal" class="stat-hint">0% of weekly budget used</small>
+      </article>
+
+      <article class="card stat-card">
+        <span class="stat-label">Remaining Allowance</span>
+        <strong id="remainingVal" class="stat-value">₱0.00</strong>
+        <small id="forecastStatusVal" class="stat-hint">On track</small>
+      </article>
+
+      <article class="card stat-card">
+        <span class="stat-label">Exam Permit Status</span>
+        <strong id="permitStatusVal" class="stat-value">Checking...</strong>
+        <small id="feeBalanceVal" class="stat-hint">Fee balance: ₱0.00</small>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="stack">
+        <article class="card">
+          <h2>Log an Expense</h2>
+          <form id="expenseForm" class="form-grid">
+            <div class="field">
+              <label for="expenseTitle">Description</label>
+              <input id="expenseTitle" name="title" type="text" placeholder="e.g., Lunch, Jeepney fare, Printout" required />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="expenseAmount">Amount (₱)</label>
+                <input id="expenseAmount" name="amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+                <div class="quick-chips" aria-label="Quick amounts">
+                  <button type="button" class="chip-btn" data-amount="50">+₱50</button>
+                  <button type="button" class="chip-btn" data-amount="100">+₱100</button>
+                  <button type="button" class="chip-btn" data-amount="150">+₱150</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="expenseCategory">Category</label>
+                <select id="expenseCategory" name="category">
+                  <option value="Food">Food</option>
+                  <option value="Commute">Commute</option>
+                  <option value="School Supplies">School Supplies</option>
+                  <option value="Personal">Personal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="expenseDate">Date</label>
+              <input id="expenseDate" name="date" type="date" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">Add Expense</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h2>Exam Fee Readiness</h2>
+            <span id="permitBadge" class="badge">Pending</span>
+          </div>
+          <p class="muted-text">Exam permits clear automatically when your remaining fee balance reaches ₱0.00.</p>
+
+          <div class="fee-progress-track" aria-hidden="true">
+            <div id="feeProgressFill" class="fee-progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="fee-summary">
+            <div class="fee-row">
+              <span>Term Assessment</span>
+              <strong id="termAssessmentVal">₱0.00</strong>
+            </div>
+            <div class="fee-row">
+              <span>Payments Recorded</span>
+              <strong id="paymentsRecordedVal">₱0.00</strong>
+            </div>
+            <div class="fee-row total-row">
+              <span>Remaining Balance</span>
+              <strong id="remainingFeeVal">₱0.00</strong>
+            </div>
+          </div>
+
+          <form id="feePaymentForm" class="inline-form">
+            <label for="feePaymentInput" class="sr-only">Record Fee Payment (₱)</label>
+            <input id="feePaymentInput" type="number" step="0.01" min="1" placeholder="Pay toward fee (₱)" required />
+            <button type="submit" class="btn btn-secondary">Record Payment</button>
+          </form>
+        </article>
+      </div>
+
+      <div class="stack">
+        <article class="card">
+          <h2>Category Spending Breakdown</h2>
+          <div id="categoryBreakdown" class="breakdown-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h2>Recent Expenses</h2>
+            <select id="filterCategory" class="compact-select" aria-label="Filter expenses by category">
+              <option value="ALL">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Commute">Commute</option>
+              <option value="School Supplies">School Supplies</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("liveBgCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const waves = [
+        { amp: 70, freq: 0.005, y: 0.25, speed: 2.2, color: "#00f5ff" },
+        { amp: 85, freq: 0.004, y: 0.52, speed: -1.9, color: "#b84dff" },
+        { amp: 65, freq: 0.006, y: 0.78, speed: 2.5, color: "#ff008c" }
+      ];
+
+      const dots = Array.from({ length: 45 }, (_, i) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 2.2 + (i % 3),
+        vx: (i % 2 === 0 ? 1 : -1) * (1.4 + (i % 4) * 0.4),
+        vy: -(1.1 + (i % 4) * 0.35),
+        color: i % 3 === 0 ? "#00f5ff" : i % 3 === 1 ? "#c084fc" : "#ff008c"
+      }));
+
+      let t = 0;
+
+      function loop() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        waves.forEach((wv) => {
+          const baseY = h * wv.y;
+          ctx.beginPath();
+          for (let x = 0; x <= w + 16; x += 16) {
+            const y =
+              baseY +
+              Math.sin(x * wv.freq + t * wv.speed) * wv.amp +
+              Math.cos(x * wv.freq * 0.5 - t * 1.4) * (wv.amp * 0.35);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = wv.color;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = wv.color;
+          ctx.shadowBlur = 20;
+          ctx.stroke();
+        });
+
+        dots.forEach((d) => {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = w;
+          if (d.x > w) d.x = 0;
+          if (d.y < 0) d.y = h;
+          if (d.y > h) d.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.color;
+          ctx.shadowColor = d.color;
+          ctx.shadowBlur = 14;
+          ctx.fill();
+        });
+
+        ctx.restore();
+        t += 0.08;
+        requestAnimationFrame(loop);
+      }
+
+      loop();
+    })();
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>
