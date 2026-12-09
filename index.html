@@ -1,81 +1,156 @@
-<script>
-    (() => {
-      const canvas = document.getElementById("liveBgCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
+<link rel="stylesheet" href="styles.css" />
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #000000 !important;
+      background-color: #000000 !important;
+      color: #f8fafc !important;
+      overflow-x: hidden !important;
+    }
 
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
+    .ambient-bg {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 0 !important;
+      pointer-events: none !important;
+      background: #000000 !important;
+      overflow: hidden !important;
+    }
 
-      const waves = [
-        { amp: 70, freq: 0.005, y: 0.25, speed: 2.2, color: "#00f5ff" },
-        { amp: 85, freq: 0.004, y: 0.52, speed: -1.9, color: "#b84dff" },
-        { amp: 65, freq: 0.006, y: 0.78, speed: 2.5, color: "#ff008c" }
-      ];
+    .neon-sweep {
+      position: absolute !important;
+      inset: -40% !important;
+      width: 180% !important;
+      height: 180% !important;
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(0, 245, 255, 0.22),
+        rgba(168, 85, 247, 0.25),
+        rgba(255, 0, 140, 0.22),
+        rgba(0, 245, 255, 0.22)
+      ) !important;
+      filter: blur(70px) !important;
+      animation: blackNeonSpin 8s linear infinite !important;
+    }
 
-      const dots = Array.from({ length: 45 }, (_, i) => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: 2.2 + (i % 3),
-        vx: (i % 2 === 0 ? 1 : -1) * (1.4 + (i % 4) * 0.4),
-        vy: -(1.1 + (i % 4) * 0.35),
-        color: i % 3 === 0 ? "#00f5ff" : i % 3 === 1 ? "#c084fc" : "#ff008c"
-      }));
+    @keyframes blackNeonSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
 
-      let t = 0;
+    #liveBgCanvas {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+    }
 
-      function loop() {
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+    .bg-grid-overlay {
+      position: absolute !important;
+      inset: -72px !important;
+      width: calc(100% + 144px) !important;
+      height: calc(100% + 144px) !important;
+      background-image:
+        linear-gradient(to right, rgba(0, 245, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 0, 140, 0.08) 1px, transparent 1px) !important;
+      background-size: 36px 36px !important;
+      animation: blackGridMove 4s linear infinite !important;
+    }
 
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+    @keyframes blackGridMove {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(36px, 36px, 0); }
+    }
 
-        waves.forEach((wv) => {
-          const baseY = h * wv.y;
-          ctx.beginPath();
-          for (let x = 0; x <= w + 16; x += 16) {
-            const y =
-              baseY +
-              Math.sin(x * wv.freq + t * wv.speed) * wv.amp +
-              Math.cos(x * wv.freq * 0.5 - t * 1.4) * (wv.amp * 0.35);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = wv.color;
-          ctx.lineWidth = 3;
-          ctx.shadowColor = wv.color;
-          ctx.shadowBlur = 20;
-          ctx.stroke();
-        });
+    .orb {
+      position: absolute !important;
+      border-radius: 999px !important;
+      filter: blur(45px) !important;
+      opacity: 0.78 !important;
+    }
 
-        dots.forEach((d) => {
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0) d.x = w;
-          if (d.x > w) d.x = 0;
-          if (d.y < 0) d.y = h;
-          if (d.y > h) d.y = 0;
+    .orb-1 {
+      width: 340px !important;
+      height: 340px !important;
+      top: 8% !important;
+      left: 6% !important;
+      background: rgba(0, 245, 255, 0.36) !important;
+      animation: blackOrb1 5s ease-in-out infinite alternate !important;
+    }
 
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.color;
-          ctx.shadowColor = d.color;
-          ctx.shadowBlur = 14;
-          ctx.fill();
-        });
+    .orb-2 {
+      width: 380px !important;
+      height: 380px !important;
+      top: 30% !important;
+      right: 6% !important;
+      background: rgba(168, 85, 247, 0.38) !important;
+      animation: blackOrb2 6s ease-in-out infinite alternate !important;
+    }
 
-        ctx.restore();
-        t += 0.08;
-        requestAnimationFrame(loop);
-      }
+    .orb-3 {
+      width: 340px !important;
+      height: 340px !important;
+      bottom: 6% !important;
+      left: 28% !important;
+      background: rgba(255, 0, 140, 0.34) !important;
+      animation: blackOrb3 5.5s ease-in-out infinite alternate !important;
+    }
 
-      loop();
-    })();
-  </script>
-  <script src="app.js"></script>
+    @keyframes blackOrb1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(170px, 100px, 0) scale(1.18); }
+    }
+
+    @keyframes blackOrb2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-180px, -95px, 0) scale(1.16); }
+    }
+
+    @keyframes blackOrb3 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(140px, -120px, 0) scale(1.2); }
+    }
+
+    .topbar, .main-content {
+      position: relative !important;
+      z-index: 2 !important;
+    }
+
+    .topbar {
+      background: rgba(5, 8, 18, 0.85) !important;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.28) !important;
+    }
+
+    .topbar h1 {
+      background: linear-gradient(90deg, #00f5ff, #c084fc, #ff008c) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      color: transparent !important;
+    }
+
+    .card {
+      background: rgba(10, 14, 26, 0.84) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(0, 245, 255, 0.24) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8) !important;
+    }
+
+    .stat-value, h2, label, .fee-row, td {
+      color: #f8fafc !important;
+    }
+
+    .subtitle, .stat-hint, .muted-text, th {
+      color: #94a3b8 !important;
+    }
+
+    input, select {
+      background: rgba(16, 22, 40, 0.96) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    }
+  </style>
