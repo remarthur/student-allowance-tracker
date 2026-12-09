@@ -1,280 +1,643 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Campus Allowance &amp; Fee Readiness Portal</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <!-- Live Black + Neon Background -->
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="neon-sweep"></div>
-    <canvas id="liveBgCanvas"></canvas>
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-    <div class="bg-grid-overlay"></div>
-  </div>
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div>
-        <h1>Allowance &amp; Fee Readiness Portal</h1>
-        <p class="subtitle">Weekly budget forecasting &amp; exam clearance tracker</p>
-      </div>
-      <div class="topbar-actions">
-        <button id="addAllowanceBtn" class="btn btn-secondary" type="button">+ Add Allowance</button>
-        <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Sample Data</button>
-      </div>
-    </div>
-  </header>
+:root {
+  --surface: rgba(10, 14, 26, 0.84);
+  --surface-strong: rgba(16, 22, 40, 0.96);
+  --surface-subtle: rgba(22, 30, 56, 0.9);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: rgba(0, 245, 255, 0.24);
+  --neon-cyan: #00f5ff;
+  --neon-purple: #b84dff;
+  --neon-pink: #ff008c;
+  --neon-green: #34d399;
+  --ok-bg: rgba(16, 185, 129, 0.16);
+  --ok-text: #6ee7b7;
+  --ok-border: rgba(52, 211, 153, 0.45);
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-text: #fcd34d;
+  --warn-border: rgba(251, 191, 36, 0.45);
+  --danger-bg: rgba(244, 63, 94, 0.16);
+  --danger-text: #fda4af;
+  --danger-border: rgba(251, 113, 133, 0.45);
+  --radius-lg: 18px;
+  --radius-md: 11px;
+  --shadow-neon: 0 10px 32px rgba(0, 0, 0, 0.78), 0 0 20px rgba(0, 245, 255, 0.12);
+}
 
-  <main class="container main-content">
-    <section id="alertBanner" class="alert-banner" aria-live="polite"></section>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-    <section class="stats-grid" aria-label="Financial Summary">
-      <article class="card stat-card">
-        <span class="stat-label">Weekly Allowance</span>
-        <strong id="weeklyAllowanceVal" class="stat-value">₱0.00</strong>
-        <small id="safeDailyVal" class="stat-hint">Safe daily spend: ₱0.00</small>
-      </article>
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: #000000;
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
 
-      <article class="card stat-card">
-        <span class="stat-label">Spent This Week</span>
-        <strong id="weeklySpentVal" class="stat-value">₱0.00</strong>
-        <small id="burnRateVal" class="stat-hint">0% of weekly budget used</small>
-      </article>
+/* Black + Neon Live Background */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #000000;
+}
 
-      <article class="card stat-card">
-        <span class="stat-label">Remaining Allowance</span>
-        <strong id="remainingVal" class="stat-value">₱0.00</strong>
-        <small id="forecastStatusVal" class="stat-hint">On track</small>
-      </article>
+.neon-sweep {
+  position: absolute;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(0, 245, 255, 0.22),
+    rgba(184, 77, 255, 0.24),
+    rgba(255, 0, 140, 0.22),
+    rgba(0, 245, 255, 0.22)
+  );
+  filter: blur(72px);
+  animation: blackNeonSpin 7s linear infinite;
+}
 
-      <article class="card stat-card">
-        <span class="stat-label">Exam Permit Status</span>
-        <strong id="permitStatusVal" class="stat-value">Checking...</strong>
-        <small id="feeBalanceVal" class="stat-hint">Fee balance: ₱0.00</small>
-      </article>
-    </section>
+@keyframes blackNeonSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
 
-    <section class="workspace-grid">
-      <div class="stack">
-        <article class="card">
-          <h2>Log an Expense</h2>
-          <form id="expenseForm" class="form-grid">
-            <div class="field">
-              <label for="expenseTitle">Description</label>
-              <input
-                id="expenseTitle"
-                name="title"
-                type="text"
-                placeholder="e.g., Lunch, Jeepney fare, Printout"
-                required
-              />
-            </div>
+#liveBgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
-            <div class="field-row">
-              <div class="field">
-                <label for="expenseAmount">Amount (₱)</label>
-                <input
-                  id="expenseAmount"
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="0.00"
-                  required
-                />
-                <div class="quick-chips" aria-label="Quick amounts">
-                  <button type="button" class="chip-btn" data-amount="50">+₱50</button>
-                  <button type="button" class="chip-btn" data-amount="100">+₱100</button>
-                  <button type="button" class="chip-btn" data-amount="150">+₱150</button>
-                </div>
-              </div>
+.bg-grid-overlay {
+  position: absolute;
+  inset: -72px;
+  width: calc(100% + 144px);
+  height: calc(100% + 144px);
+  background-image:
+    linear-gradient(to right, rgba(0, 245, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 0, 140, 0.09) 1px, transparent 1px);
+  background-size: 36px 36px;
+  animation: blackGridMove 3.5s linear infinite;
+}
 
-              <div class="field">
-                <label for="expenseCategory">Category</label>
-                <select id="expenseCategory" name="category">
-                  <option value="Food">Food</option>
-                  <option value="Commute">Commute</option>
-                  <option value="School Supplies">School Supplies</option>
-                  <option value="Personal">Personal</option>
-                </select>
-              </div>
-            </div>
+@keyframes blackGridMove {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(36px, 36px, 0); }
+}
 
-            <div class="field">
-              <label for="expenseDate">Date</label>
-              <input id="expenseDate" name="date" type="date" required />
-            </div>
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(45px);
+  opacity: 0.8;
+}
 
-            <button type="submit" class="btn btn-primary full-width">Add Expense</button>
-          </form>
-        </article>
+.orb-1 {
+  width: 340px;
+  height: 340px;
+  top: 8%;
+  left: 6%;
+  background: rgba(0, 245, 255, 0.36);
+  animation: blackOrb1 4.5s ease-in-out infinite alternate;
+}
 
-        <article class="card">
-          <div class="card-header-row">
-            <h2>Exam Fee Readiness</h2>
-            <span id="permitBadge" class="badge">Pending</span>
-          </div>
-          <p class="muted-text">
-            Exam permits clear automatically when your remaining fee balance reaches ₱0.00.
-          </p>
+.orb-2 {
+  width: 380px;
+  height: 380px;
+  top: 30%;
+  right: 6%;
+  background: rgba(184, 77, 255, 0.38);
+  animation: blackOrb2 5.5s ease-in-out infinite alternate;
+}
 
-          <div class="fee-progress-track" aria-hidden="true">
-            <div id="feeProgressFill" class="fee-progress-fill" style="width: 0%;"></div>
-          </div>
+.orb-3 {
+  width: 340px;
+  height: 340px;
+  bottom: 6%;
+  left: 28%;
+  background: rgba(255, 0, 140, 0.35);
+  animation: blackOrb3 5s ease-in-out infinite alternate;
+}
 
-          <div class="fee-summary">
-            <div class="fee-row">
-              <span>Term Assessment</span>
-              <strong id="termAssessmentVal">₱0.00</strong>
-            </div>
-            <div class="fee-row">
-              <span>Payments Recorded</span>
-              <strong id="paymentsRecordedVal">₱0.00</strong>
-            </div>
-            <div class="fee-row total-row">
-              <span>Remaining Balance</span>
-              <strong id="remainingFeeVal">₱0.00</strong>
-            </div>
-          </div>
+@keyframes blackOrb1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(170px, 100px, 0) scale(1.18); }
+}
 
-          <form id="feePaymentForm" class="inline-form">
-            <label for="feePaymentInput" class="sr-only">Record Fee Payment (₱)</label>
-            <input
-              id="feePaymentInput"
-              type="number"
-              step="0.01"
-              min="1"
-              placeholder="Pay toward fee (₱)"
-              required
-            />
-            <button type="submit" class="btn btn-secondary">Record Payment</button>
-          </form>
-        </article>
-      </div>
+@keyframes blackOrb2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-180px, -95px, 0) scale(1.16); }
+}
 
-      <div class="stack">
-        <article class="card">
-          <h2>Category Spending Breakdown</h2>
-          <div id="categoryBreakdown" class="breakdown-list"></div>
-        </article>
+@keyframes blackOrb3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(140px, -120px, 0) scale(1.2); }
+}
 
-        <article class="card">
-          <div class="card-header-row">
-            <h2>Recent Expenses</h2>
-            <select id="filterCategory" class="compact-select" aria-label="Filter expenses by category">
-              <option value="ALL">All Categories</option>
-              <option value="Food">Food</option>
-              <option value="Commute">Commute</option>
-              <option value="School Supplies">School Supplies</option>
-              <option value="Personal">Personal</option>
-            </select>
-          </div>
+/* Foreground Layer */
+.topbar,
+.main-content {
+  position: relative;
+  z-index: 2;
+}
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Item</th>
-                  <th>Category</th>
-                  <th class="num">Amount</th>
-                  <th class="num">Action</th>
-                </tr>
-              </thead>
-              <tbody id="ledgerBody"></tbody>
-            </table>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
+.container {
+  width: min(1160px, 100% - 2rem);
+  margin-inline: auto;
+}
 
-  <script>
-    (() => {
-      const canvas = document.getElementById("liveBgCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
 
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
+/* Topbar */
+.topbar {
+  background: rgba(5, 8, 18, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(0, 245, 255, 0.28);
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
 
-      const waves = [
-        { amp: 72, freq: 0.005, y: 0.25, speed: 2.2, color: "#00f5ff" },
-        { amp: 88, freq: 0.004, y: 0.52, speed: -1.9, color: "#b84dff" },
-        { amp: 66, freq: 0.006, y: 0.78, speed: 2.5, color: "#ff008c" }
-      ];
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
-      const dots = Array.from({ length: 45 }, (_, i) => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: 2.2 + (i % 3),
-        vx: (i % 2 === 0 ? 1 : -1) * (1.4 + (i % 4) * 0.4),
-        vy: -(1.1 + (i % 4) * 0.35),
-        color: i % 3 === 0 ? "#00f5ff" : i % 3 === 1 ? "#c084fc" : "#ff008c"
-      }));
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-      let t = 0;
+.subtitle {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
 
-      function loop() {
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+.main-content {
+  padding-block: 1.5rem 2.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
 
-        waves.forEach((wv) => {
-          const baseY = h * wv.y;
-          ctx.beginPath();
-          for (let x = 0; x <= w + 16; x += 16) {
-            const y =
-              baseY +
-              Math.sin(x * wv.freq + t * wv.speed) * wv.amp +
-              Math.cos(x * wv.freq * 0.5 - t * 1.4) * (wv.amp * 0.35);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = wv.color;
-          ctx.lineWidth = 3;
-          ctx.shadowColor = wv.color;
-          ctx.shadowBlur = 20;
-          ctx.stroke();
-        });
+/* Alert Banner */
+.alert-banner {
+  padding: 0.95rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  backdrop-filter: blur(12px);
+  color: var(--ok-text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-neon);
+}
 
-        dots.forEach((d) => {
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0) d.x = w;
-          if (d.x > w) d.x = 0;
-          if (d.y < 0) d.y = h;
-          if (d.y > h) d.y = 0;
+.alert-banner.warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: var(--warn-border);
+}
 
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.color;
-          ctx.shadowColor = d.color;
-          ctx.shadowBlur = 14;
-          ctx.fill();
-        });
+.alert-banner.danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
 
-        ctx.restore();
-        t += 0.08;
-        requestAnimationFrame(loop);
-      }
+/* Stats Grid & Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
 
-      loop();
-    })();
-  </script>
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-neon);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
 
-  <script src="app.js"></script>
-</body>
-</html>
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 245, 255, 0.58);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 245, 255, 0.22);
+}
+
+.card h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.card-header-row h2 {
+  margin: 0;
+}
+
+.stat-card {
+  border-top: 3px solid var(--neon-cyan);
+}
+
+.stat-card:nth-child(2) {
+  border-top-color: var(--neon-purple);
+}
+
+.stat-card:nth-child(3) {
+  border-top-color: var(--neon-pink);
+}
+
+.stat-card:nth-child(4) {
+  border-top-color: var(--neon-green);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-value {
+  display: block;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  font-weight: 800;
+  margin: 0.25rem 0;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Workspace Grid */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .workspace-grid {
+    grid-template-columns: minmax(320px, 410px) 1fr;
+    align-items: start;
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Forms & Inputs */
+.form-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.62rem 0.78rem;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: var(--radius-md);
+  font: inherit;
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+input::placeholder {
+  color: #64748b;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.24);
+  border-color: var(--neon-cyan);
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.chip-btn {
+  background: var(--surface-subtle);
+  border: 1px solid rgba(0, 245, 255, 0.28);
+  color: var(--neon-cyan);
+  border-radius: 999px;
+  padding: 0.25rem 0.68rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  background: rgba(0, 245, 255, 0.16);
+  border-color: var(--neon-cyan);
+}
+
+.compact-select {
+  width: auto;
+  min-width: 150px;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.inline-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 480px) {
+  .inline-form {
+    flex-direction: column;
+  }
+}
+
+/* Buttons */
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.98rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  color: #050814;
+  box-shadow: 0 0 18px rgba(0, 245, 255, 0.35);
+}
+
+.btn-secondary {
+  background: rgba(0, 245, 255, 0.14);
+  color: var(--neon-cyan);
+  border-color: rgba(0, 245, 255, 0.42);
+}
+
+.btn-ghost {
+  background: var(--surface-subtle);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+}
+
+.btn-delete {
+  background: var(--surface-strong);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  padding: 0.28rem 0.58rem;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* Fee Readiness */
+.muted-text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.fee-progress-track {
+  height: 10px;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.85rem 0 0.95rem;
+}
+
+.fee-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.fee-summary {
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding-block: 0.65rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.fee-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.92rem;
+}
+
+.fee-row strong,
+td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.total-row {
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
+  font-size: 1rem;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.badge.cleared {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-border);
+}
+
+.badge.blocked {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+/* Category Breakdown */
+.breakdown-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  margin-bottom: 0.25rem;
+}
+
+.bar-track {
+  height: 9px;
+  background: rgba(148, 163, 184, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Ledger Table */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.num {
+  text-align: right;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 1.25rem 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    position: static;
+  }
+
+  .topbar-actions {
+    width: 100%;
+  }
+
+  .topbar-actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .card {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+}
